@@ -1,0 +1,13 @@
+numpy>=1.26,<3
+scipy>=1.11,<2
+rasterio>=1.3,<2
+pyproj>=3.6,<4
+shapely>=2.0,<3
+geopandas>=0.14,<2
+matplotlib>=3.8,<4
+Pillow>=10,<13
+xarray>=2024.1
+ipywidgets>=8.1,<9
+ipyleaflet>=0.20,<0.21
+ipykernel>=6
+jupyterlab>=4,<5

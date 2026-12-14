@@ -1,3 +1,9 @@
+## New: Module 2 — automatic grid and spatial layers
+
+Open [02_Griglia_e_layer.ipynb](02_Griglia_e_layer.ipynb) for an interactive map, offshore-edge selection, rotated or smooth curvilinear grid generation, and raster/polygon layer interpolation. Python functions are in `module2/`. See [MODULO2.md](MODULO2.md) for installation, the synthetic demo, coordinate conventions and export limits. This module prepares spatial inputs for the next forcing/run-assembly modules; the original prototype below remains separate.
+
+---
+
 
 # 🛠️ XBeach Preprocessing Tool – Bathymetry, Forcing, and Model Setup
 
