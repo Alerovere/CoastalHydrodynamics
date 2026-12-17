@@ -41,10 +41,14 @@ def export_bundle(grid,layers,output_root,name):
             (out/"layers"/f"{layer['name']}_classi.json").write_text(json.dumps(table,indent=2,ensure_ascii=False),encoding="utf-8")
     (out/"params_spaziali.json").write_text(json.dumps(params,indent=2))
     domain=grid["domain"]
+    if grid.get("aoi_geometry") is not None:
+        import geopandas as gpd
+        gpd.GeoDataFrame({"name":[name]},geometry=[grid["aoi_geometry"]],crs=grid["crs"]).to_file(out/"AOI.geojson",driver="GeoJSON")
     meta={"schema":"xbeach_module2/v1","name":name,"created_utc":stamp,"status":"spatial_inputs_only",
           "simulation_start":None,"simulation_end":None,
           "next_steps":["module3: forcing and coverage dates","module4: params.txt and Docker/Windows launchers"],
           "crs":grid["crs"],"source":grid["source"],"grid_kind":grid["grid_kind"],
+          "aoi_source":grid.get("aoi_path"),
           "origin_used_for_generation_m":domain["origin"].tolist(),"alfa_used_for_generation_deg":domain["alfa_deg"],
           "offshore_side_id":domain["side_id"],"lengths_m":[domain["L"],domain["W"]],
           "coordinate_strategy":"projected world coordinates already rotated; params xori=yori=alfa=0",

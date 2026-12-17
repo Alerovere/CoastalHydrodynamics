@@ -7,7 +7,7 @@ from shapely.geometry import MultiPoint, mapping
 from .sampling import require, metric_crs, sample_raster
 
 
-def inspect_topobathy(path, work_crs=None, *, z_sign="positive_up", z_offset=0.):
+def inspect_topobathy(path, work_crs=None, *, z_sign="positive_up", z_offset=0.,aoi_path=None):
     path = Path(path).expanduser().resolve()
     require(z_sign in ["positive_up", "positive_down"], "Segno quote non riconosciuto.")
     with rasterio.open(path) as src:
@@ -24,6 +24,16 @@ def inspect_topobathy(path, work_crs=None, *, z_sign="positive_up", z_offset=0.)
         x, y = src.transform*(cc, rr)
         x, y = Transformer.from_crs(src.crs, crs, always_xy=True).transform(x, y)
         hull = MultiPoint(np.c_[x,y]).convex_hull
+        aoi_geometry=None
+        if aoi_path:
+            import geopandas as gpd
+            import shapely
+            region=gpd.read_file(aoi_path)
+            require(region.crs is not None and len(region)>0,'La AOI deve dichiarare il CRS e contenere poligoni.')
+            require(region.geom_type.isin(['Polygon','MultiPolygon']).all() and region.is_valid.all(),'AOI non valida.')
+            aoi_geometry=shapely.union_all(region.to_crs(crs).geometry.to_numpy())
+            require(hull.intersects(aoi_geometry),'La AOI non interseca la topobatimetria.')
+            hull=aoi_geometry.convex_hull
         rectangle = hull.minimum_rotated_rectangle
         require(rectangle.geom_type == "Polygon" and rectangle.area > 0, "Impronta non bidimensionale.")
         corners = np.asarray(rectangle.exterior.coords)[:-1]
@@ -50,7 +60,8 @@ def inspect_topobathy(path, work_crs=None, *, z_sign="positive_up", z_offset=0.)
     suggested = min(finite,key=lambda s:s["median_bed_level_m"])["id"] if finite else 0
     return {"path":str(path),"crs":crs.to_string(),"z_sign":z_sign,"z_offset":float(z_offset),
             "hull":hull,"rectangle":rectangle,"corners":corners,"sides":sides,"suggested_side":suggested,
-            "footprint_method":"convex hull of extrema of every valid pixel row; pixel-corner support",
+            "footprint_method":"AOI convex envelope" if aoi_path else "convex hull of extrema of every valid pixel row; pixel-corner support",
+            "aoi_path":str(Path(aoi_path).resolve()) if aoi_path else None,"aoi_geometry":aoi_geometry,
             "valid_pixels":int(mask.sum())}
 
 

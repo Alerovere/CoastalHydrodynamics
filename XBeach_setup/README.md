@@ -1,3 +1,7 @@
+## Module 1 — continuous topobathymetry and AOI
+
+Open [01_Topobatimetria.ipynb](01_Topobatimetria.ipynb) to load mixed raster/vector elevation data, select elevation fields and per-source vertical offsets, transform coordinates to an automatically selected UTM zone, interpolate onland/bathymetry separately, choose overlap handling and join the surfaces. The output includes the AOI and a project import for notebook 02. See [MODULO1.md](MODULO1.md).
+
 ## New: Module 2 — automatic grid and spatial layers
 
 Open [02_Griglia_e_layer.ipynb](02_Griglia_e_layer.ipynb) for an interactive map, offshore-edge selection, rotated or smooth curvilinear grid generation, and raster/polygon layer interpolation. Python functions are in `module2/`. See [MODULO2.md](MODULO2.md) for installation, the synthetic demo, coordinate conventions and export limits. This module prepares spatial inputs for the next forcing/run-assembly modules; the original prototype below remains separate.

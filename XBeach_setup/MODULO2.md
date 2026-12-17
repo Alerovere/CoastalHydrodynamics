@@ -77,3 +77,8 @@ python -m unittest discover -s tests -v
 ```
 
 Riferimenti: [coordinate XBeach](https://xbeach.readthedocs.io/en/latest/xbeach_manual.html#coordinate-system), [manuale e parametri](https://xbeach.readthedocs.io/en/latest/xbeach_manual.html).
+
+
+## Import dal notebook 01
+
+Il campo Progetto modulo 1 accetta la cartella esportata dal notebook 01 oppure il file module2_input.json. Carica insieme topobathy.tif, AOI.geojson e CRS. La AOI determina l'inviluppo orientato della griglia strutturata; i nodi eventualmente esterni alla AOI vengono contati nel rapporto. La AOI viene salvata anche nel bundle del modulo 2. Un progetto con quote mancanti dentro la AOI è bloccato. Per i nodi sul bordo raster/AOI rimane disponibile il riempimento nearest limitato ed esplicito del pannello.

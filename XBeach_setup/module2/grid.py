@@ -48,6 +48,12 @@ def generate_grid(info, side_id, *, grid_kind="rectilinear", fine_step_m=30., de
     grid["domain"]=domain
     grid["grid_kind"]=grid_kind
     grid["source"]=info["path"]
+    grid["aoi_path"]=info.get("aoi_path")
+    grid["aoi_geometry"]=info.get("aoi_geometry")
+    if grid["aoi_geometry"] is not None:
+        import shapely
+        inside=shapely.intersects(grid["aoi_geometry"].buffer(.001),shapely.points(grid["x"],grid["y"]))
+        grid["quality"]["nodes_outside_aoi_envelope_rectangle"]=int((~inside).sum())
     grid["quality"]["remaining_missing_nodes"]=int((~np.isfinite(grid["z"])).sum())
     grid["quality"]["footprint_fully_enclosed"]=True
     grid["quality"]["alfa_generated_deg"]=domain["alfa_deg"]

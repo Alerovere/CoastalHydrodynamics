@@ -14,6 +14,7 @@ from .export import export_bundle
 from .visual import raster_overlay
 from .class_ui import ClassValueEditor,ERODIBILITY_STATES
 from .vector_classes import VECTOR_SUFFIXES
+from .project import read_module1_project
 
 
 def controls(items):
@@ -33,6 +34,9 @@ class Module2App:
         self.base=Path(base_dir).resolve();self.info=None;self.grid=None;self.layers=[];self.last_export=None
         self._busy=False;self._map_layers=[];self._rows=[]
         self.path=w.Text(description="Topobatimetria",placeholder="Percorso del GeoTIFF",layout=w.Layout(width="95%"),style={"description_width":"140px"})
+        self.project_path=w.Text(description="Progetto modulo 1",placeholder="Cartella output oppure module2_input.json",layout=w.Layout(width="95%"),style={"description_width":"140px"})
+        self.load_project=w.Button(description="Carica progetto dal notebook 01",layout=w.Layout(width="auto"))
+        self.aoi_path=w.Text(description="AOI facoltativa",placeholder="Vuoto = impronta del raster",layout=w.Layout(width="95%"),style={"description_width":"140px"})
         self.crs=w.Text(description="CRS metrico",placeholder="Vuoto = CRS del raster",style={"description_width":"140px"})
         self.sign=w.Dropdown(description="Quote",options=[("Positive verso l'alto","positive_up"),("Profondita positive","positive_down")])
         self.offset=w.FloatText(description="Offset Z (m)",value=0)
@@ -61,15 +65,16 @@ class Module2App:
         self.export=w.Button(description="Esporta modulo 2",button_style="success",disabled=True)
         self.status=w.HTML();self.output=w.Output()
         self.load.on_click(self._load);self.demo.on_click(self._demo)
+        self.load_project.on_click(self._load_project)
         self.side.observe(self._side_changed,names="value")
         self.override.observe(self._orientation_changed,names="value");self.alfa.observe(self._orientation_changed,names="value")
         self.generate.on_click(self._generate);self.add_layer.on_click(self._add_layer)
         self.process_layers.on_click(self._interpolate);self.export.on_click(self._export)
-        for item in [self.path,self.crs,self.sign,self.offset]:item.observe(self._source_changed,names="value")
+        for item in [self.path,self.crs,self.sign,self.offset,self.aoi_path]:item.observe(self._source_changed,names="value")
         for item in [self.kind,self.fine,self.deep,self.along,self.level,self.policy,self.distance,self.maxnodes]:item.observe(self._grid_changed,names="value")
         self.widget=w.VBox([
             w.HTML("<h2>Modulo 2 · griglia e layer</h2><p>Copertura dell'impronta valida; scegli il lato offshore sulla mappa o dal menu.</p>"),
-            self.path,controls([self.crs,self.sign,self.offset]),controls([self.load,self.demo]),
+            self.project_path,self.load_project,self.path,self.aoi_path,controls([self.crs,self.sign,self.offset]),controls([self.load,self.demo]),
             self.map,self.side,controls([self.override,self.alfa]),self.domain_text,
             w.HTML("<h3>Griglia</h3><p>Passi uguali = risoluzione uniforme nominale. Passi diversi = raccordo graduale e fascia fine per Z ≥ soglia, anche sul terreno alto.</p>"),
             controls([self.kind,self.fine,self.deep]),controls([self.along,self.level,self.maxnodes]),
@@ -110,7 +115,9 @@ class Module2App:
             self._busy=True;self._invalidate();self._clear_map()
             path=Path(self.path.value).expanduser()
             if not path.is_absolute():path=self.base/path
-            self.info=inspect_topobathy(path,self.crs.value or None,z_sign=self.sign.value,z_offset=self.offset.value)
+            aoi=Path(self.aoi_path.value).expanduser() if self.aoi_path.value.strip() else None
+            if aoi is not None and not aoi.is_absolute():aoi=self.base/aoi
+            self.info=inspect_topobathy(path,self.crs.value or None,z_sign=self.sign.value,z_offset=self.offset.value,aoi_path=aoi)
             url,bounds,zrange=raster_overlay(path,self.sign.value,self.offset.value)
             self._add_map(ImageOverlay(url=url,bounds=bounds,name=f"Quote {zrange[0]:.1f}–{zrange[1]:.1f} m",opacity=.8))
             features=[]
@@ -119,6 +126,8 @@ class Module2App:
                                  "geometry":geojson_geometry(LineString([side["start"],side["end"]]),self.info["crs"])})
             edges=GeoJSON(data={"type":"FeatureCollection","features":features},name="Bordi selezionabili",style={"color":"#166b99","weight":6},hover_style={"color":"#ff9800","weight":9})
             edges.on_click(self._edge_clicked);self._add_map(edges)
+            if self.info.get("aoi_geometry") is not None:
+                self._add_map(GeoJSON(data={"type":"Feature","properties":{},"geometry":geojson_geometry(self.info["aoi_geometry"],self.info["crs"])},name="AOI modulo 1",style={"color":"#1a875a","weight":2,"fillOpacity":0,"interactive":False}))
             options=[]
             for s in self.info["sides"]:
                 z=s["median_bed_level_m"];label="senza campioni" if z is None else f"quota mediana {z:.1f} m"
@@ -175,9 +184,22 @@ class Module2App:
             f"{html.escape(self.info['crs'])}<br>Freccia: <b>mare → terra</b>. Le coordinate esportate saranno gia ruotate.")
 
     def _demo(self,_=None):
+        self.aoi_path.value=""
         self.path.value=str(self.base/"examples/module2/topobaty_demo.tif")
         self.crs.value="";self.sign.value="positive_up";self.offset.value=0
         self._load()
+
+    def _load_project(self,_=None):
+        self._invalidate();self.info=None;self.generate.disabled=True;self.side.disabled=True;self._clear_map()
+        try:
+            path=Path(self.project_path.value).expanduser()
+            if not path.is_absolute():path=self.base/path
+            project=read_module1_project(path)
+            self._busy=True
+            self.path.value=project["topobathy"];self.aoi_path.value=project["aoi"]
+            self.crs.value=project["crs"];self.sign.value=project.get("z_sign","positive_up");self.offset.value=project.get("z_offset",0.)
+            self._busy=False;self._load()
+        except Exception as exc:self._busy=False;self._message(str(exc),True)
 
     def _generate(self,_=None):
         if self.info is None:return

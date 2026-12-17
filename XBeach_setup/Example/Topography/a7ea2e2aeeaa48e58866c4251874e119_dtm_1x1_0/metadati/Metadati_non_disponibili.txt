@@ -1,0 +1,2 @@
+Uno o più metadati richiesti non sono disponibili.
+- URN: m_amte:299FN3:4291293c-ab34-4926-c2b6-db19eeb41b5f - errore: DAB non ha restituito alcun record per l'URN richiesto (GetRecordByIdResponse vuoto)
