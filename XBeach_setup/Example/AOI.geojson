@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "AOI",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[8.265685873148945,44.11078298613787],[8.248075630517629,44.118215126282756],[8.237110905751475,44.104724107845065],[8.254718471586596,44.097293622125711],[8.265685873148945,44.11078298613787]]]}}
+]
+}

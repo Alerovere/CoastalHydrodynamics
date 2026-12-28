@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: xbsetup-app:0.1.0
+    # Only reachable from this computer; the app has no login.
+    ports:
+      - "127.0.0.1:8866:8866"
+    volumes:
+      # Everything the app writes (exports, uploads) ends up here.
+      - ./workspace:/workspace
+      # Example data shipped with the repository, read-only.
+      - ../Example:/workspace/Example:ro
+    restart: unless-stopped

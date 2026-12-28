@@ -1,0 +1,2 @@
+export LD_LIBRARY_PATH="/opt/apps/xbeach/"$XBEACH_PROJECT_ID"_gcc_7.3.0_openmpi_4.0.4_HEAD/lib":$LD_LIBRARY_PATH
+export PATH="/opt/apps/xbeach/"$XBEACH_PROJECT_ID"_gcc_7.3.0_openmpi_4.0.4_HEAD/bin":$PATH
