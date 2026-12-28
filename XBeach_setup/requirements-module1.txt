@@ -1,2 +1,0 @@
--r requirements-module2.txt
-pyogrio>=0.9,<1

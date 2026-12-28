@@ -1,6 +1,0 @@
-workspace/
-tests/
-docs/
-**/__pycache__/
-**/.ipynb_checkpoints/
-**/.DS_Store
